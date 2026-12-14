@@ -1,0 +1,59 @@
+# Copy to config.yaml and edit. Addresses here are documentation examples
+# from 192.0.2.0/24 (TEST-NET-1). They are not a real network.
+listen: "0.0.0.0:8080"
+interval_seconds: 60
+
+ntfy:
+  enabled: false
+  url: "https://ntfy.sh"
+  topic: "purpose-board-demo"
+  token: ""
+
+checks:
+  - id: backups
+    name: Backup folder
+    type: backup_freshness
+    path: "/var/backups/app-example"
+    max_age_hours: 26
+
+  - id: restic-repo
+    name: Restic snapshots
+    type: restic
+    repo: "/var/backups/restic-example"
+    password_file: ""
+    max_age_hours: 26
+
+  - id: root-disk
+    name: Root disk
+    type: disk
+    mount: "/"
+    fail_percent: 90
+
+  - id: failed-units
+    name: Failed units
+    type: systemd
+
+  - id: web
+    name: Web
+    type: http
+    url: "https://example.com"
+    expect_status: 200
+    expect_text: ""
+    timeout_seconds: 5
+
+  - id: nas
+    name: nas
+    type: ping
+    host: "192.0.2.50"
+
+  - id: web-cert
+    name: Web certificate
+    type: tls
+    host: "example.com"
+    port: 443
+    warn_days: 14
+
+  - id: sample-command
+    name: Sample command
+    type: command
+    command: ["true"]

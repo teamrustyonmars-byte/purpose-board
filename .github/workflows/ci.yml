@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and measure
+        run: |
+          docker build -t purpose-board:ci .
+          bytes=$(docker image inspect purpose-board:ci --format '{{.Size}}')
+          echo "image bytes ${bytes}"
+          python -c "import sys; n=int('${bytes}'); limit=150*1024*1024; sys.exit(0 if n < limit else 1)"

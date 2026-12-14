@@ -1,0 +1,12 @@
+services:
+  purpose-board:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - board-data:/data
+    restart: unless-stopped
+
+volumes:
+  board-data:
