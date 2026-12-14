@@ -288,3 +288,20 @@ def test_example_config_loads():
     ids = [item["id"] for item in cfg["checks"]]
     assert "backups" in ids
     ensure_pending(":memory:", [])
+
+
+def test_removed_checks_disappear_and_keep_history(tmp_path):
+    db = str(tmp_path / "board.db")
+    removed = {"id": "retired", "name": "Retired service", "type": "command", "command": ["false"]}
+    active = {"id": "active", "type": "command", "command": ["true"]}
+    run_one(db, removed)
+    for checks in ([active], [], [removed]):
+        with TestClient(create_app({"checks": checks}, db, schedule=False)) as client:
+            rows = client.get("/api/checks").json()
+            assert [row["id"] for row in rows] == [check["id"] for check in checks]
+            assert ("Retired service" in client.get("/").text) == (removed in checks)
+            if removed in checks:
+                assert rows[0]["repeat_count"] == 1
+                assert rows[0]["state"] == "fail"
+            else:
+                assert client.post("/api/run/retired").status_code == 404
