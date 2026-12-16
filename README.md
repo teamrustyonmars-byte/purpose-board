@@ -1,6 +1,6 @@
 # Purpose Board
 
-A small web page that answers **is my homelab doing its job?**, not only "is it on".
+It answers whether a homelab is doing its job, not just whether it is up.
 
 Each check shows pass, fail, or pending, how long since it last passed, how many times in a row it has failed, and a sentence that says why.
 
@@ -10,13 +10,11 @@ Author: Jason Richardson (teamrustyonmars-byte)
 
 ## Screenshot
 
-Desktop:
+The sample board. The sample config uses documentation addresses from `192.0.2.0/24` only.
 
-![Purpose Board on a wide screen](docs/screenshot-desktop.png)
+![Purpose Board](docs/screenshot-desktop.png)
 
-Phone width:
-
-![Purpose Board on a narrow screen](docs/screenshot-phone.png)
+Phone width: [docs/screenshot-phone.png](docs/screenshot-phone.png).
 
 ## What it checks
 
@@ -39,30 +37,17 @@ There is no telemetry. The app only talks to the addresses in your config, and t
 
 ## Install
 
-One command, from this folder:
-
-```sh
-./install.sh
-```
-
-That creates `.venv`, installs the Python libraries, and copies `config.example.yaml` to `config.yaml` if you do not have one yet.
+1. From this folder, run `./install.sh`. That creates `.venv`, installs the libraries, and copies `config.example.yaml` to `config.yaml` if you do not have one yet.
+2. Edit `config.yaml`.
+3. Run `.venv/bin/python -m purpose_board` and open `http://127.0.0.1:8080`.
 
 On Debian or Ubuntu, if `python3 -m venv` fails, install `python3-venv`, or install [uv](https://docs.astral.sh/uv/) and run `./install.sh` again.
 
-Edit `config.yaml`, then:
-
-```sh
-.venv/bin/python -m purpose_board
-```
-
-Open `http://127.0.0.1:8080`.
-
 ### Docker
 
-```sh
-cp config.example.yaml config.yaml
-docker compose up -d
-```
+1. `cp config.example.yaml config.yaml`
+2. Edit `config.yaml`.
+3. `docker compose up -d`
 
 The image is `python:3.12-alpine` plus the runtime libraries. The continuous-integration workflow fails the build if the image is 150 MB or larger. Results stay in the `board-data` volume.
 
